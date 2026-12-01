@@ -17,7 +17,7 @@ const login = async (email, senha) => {
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN }
     );
-    return { token, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }, foto: await storageService.gerarLink(usuario.foto) };
+    return { token, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email, foto: await storageService.gerarLink(usuario.foto)  } };
 };
 
 const loginComGoogle = async (credential) => {
@@ -55,7 +55,7 @@ const loginComGoogle = async (credential) => {
         { expiresIn: process.env.JWT_EXPIRES_IN }
     );
 
-    return { token, usuario: { id: usuario.id, nome: usuario.nome, foto: usuario.foto }, foto: await storageService.gerarLink(usuario.foto) };
+    return { token, usuario: { id: usuario.id, nome: usuario.nome, foto: usuario.foto } };
 };
 
 module.exports = { login, loginComGoogle };
