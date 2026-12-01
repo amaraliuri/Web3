@@ -12,27 +12,38 @@ function Header() {
 
     if (!usuario) return null;
 
-    
-
     return (
-        <header style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-
-            {usuario.foto && (
-                <img 
-                    src={usuario.foto} 
-                    alt={usuario.nome} 
+        <header style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {usuario.foto ? (
+                <img
+                    src={usuario.foto}
+                    alt={usuario.nome}
                     referrerPolicy="no-referrer"
-                    style={{ width: '32px', height: '32px', borderRadius: '50%' }} 
+                    style={{ width: '34px', height: '34px', borderRadius: '50%', objectFit: 'cover' }}
                 />
+            ) : (
+                <div
+                    style={{
+                        width: '34px',
+                        height: '34px',
+                        borderRadius: '50%',
+                        background: 'var(--badge-bg)',
+                        color: 'var(--primary-color)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 'bold',
+                    }}
+                >
+                    {usuario.nome?.charAt(0).toUpperCase()}
+                </div>
             )}
 
             <span style={{ fontWeight: '500' }}>Olá, {usuario.nome}</span>
-            {usuario.perfil === 'admin' && (
-                <button onClick={() => navigate('/admin')} style={{ padding: '6px 12px', cursor: 'pointer' }}>
-                    Painel
-                </button>
-            )}
-            <button onClick={handleSair} style={{ padding: '6px 12px', cursor: 'pointer', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '4px' }}>
+            <button
+                onClick={handleSair}
+                style={{ padding: '6px 12px', cursor: 'pointer', background: '#dc3545', color: '#fff', border: 'none', borderRadius: '6px' }}
+            >
                 Sair
             </button>
         </header>

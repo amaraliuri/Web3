@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, Outlet, Navigate } from 'react-router-dom';
-import { LayoutDashboard, Users, Settings, LogOut, Sun, Moon, Activity, CircleDollarSign } from 'lucide-react';
-import Home from './pages/Home/Home';
-import Usuarios from './pages/Usuarios/Usuarios';
+import { ArrowLeftRight, CircleDollarSign, User, LogOut, Sun, Moon } from 'lucide-react';
+import Conversor from './pages/Conversor/Conversor';
+import PrincipaisMoedas from './pages/PrincipaisMoedas/PrincipaisMoedas';
+import Perfil from './pages/Perfil/Perfil';
 import Login from './pages/login/Login';
 import RotaPrivada from './components/RotaPrivada';
 import Header from './components/Header';
 import { useAuth } from './contexts/AuthContext';
-import Cotacoes from './pages/Cotacoes/Cotacoes';
 
 function Layout() {
   const [theme, setTheme] = useState('light');
@@ -19,7 +19,7 @@ function Layout() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const handleSair = (e) => {
@@ -33,25 +33,21 @@ function Layout() {
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="brand" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={24} color="var(--primary-color)" />
-            WEB III
+            <CircleDollarSign size={24} color="var(--primary-color)" />
+            CâmbioApp
           </div>
         </div>
         <Link to="/" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <LayoutDashboard size={20} />
-          Dashboard
+          <ArrowLeftRight size={20} />
+          Conversor
         </Link>
-        <Link to="/usuarios" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Users size={20} />
-          Usuários
-        </Link>
-        <Link to="/cotacoes" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <Link to="/moedas" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <CircleDollarSign size={20} />
-          Cotações
+          Principais Moedas
         </Link>
-        <Link to="/configuracoes" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Settings size={20} />
-          Configurações
+        <Link to="/perfil" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <User size={20} />
+          Meu Perfil
         </Link>
         <Link to="/login" onClick={handleSair} className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: 'auto', marginBottom: '1rem' }}>
           <LogOut size={20} />
@@ -62,7 +58,7 @@ function Layout() {
       <div className="right-area">
         <nav className="top-navbar">
           <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <Header /> {/* Adiciona o Header ensinado na aula[cite: 77, 79] */}
+            <Header />
             <button
               onClick={toggleTheme}
               className="theme-toggle-btn"
@@ -74,7 +70,7 @@ function Layout() {
         </nav>
 
         <main className="page-content">
-          <Outlet /> {/* Renderiza as páginas filhas (Home, Usuarios)[cite: 77] */}
+          <Outlet />
         </main>
       </div>
     </div>
@@ -84,21 +80,20 @@ function Layout() {
 function App() {
   return (
     <Routes>
-      {/* Rota pública de login */}
       <Route path="/login" element={<Login />} />
-      
-      {/* Rotas protegidas pela RotaPrivada[cite: 78] */}
-      <Route element={
-        <RotaPrivada>
-          <Layout />
-        </RotaPrivada>
-      }>
-        <Route path="/" element={<Home />} />
-        <Route path="/usuarios" element={<Usuarios />} />
-        <Route path="/cotacoes" element={<Cotacoes />} />
+
+      <Route
+        element={
+          <RotaPrivada>
+            <Layout />
+          </RotaPrivada>
+        }
+      >
+        <Route path="/" element={<Conversor />} />
+        <Route path="/moedas" element={<PrincipaisMoedas />} />
+        <Route path="/perfil" element={<Perfil />} />
       </Route>
 
-      {/* Rota coringa que redireciona URLs não encontradas[cite: 78] */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

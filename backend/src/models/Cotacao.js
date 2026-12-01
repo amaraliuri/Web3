@@ -22,11 +22,11 @@ Cotacao.init({
         allowNull: false,
     },
     valorCompra: {
-        type: DataTypes.DECIMAL(10, 4),
+        type: DataTypes.DECIMAL(18, 6),
         allowNull: false,
     },
     valorVenda: {
-        type: DataTypes.DECIMAL(10, 4),
+        type: DataTypes.DECIMAL(18, 6),
         allowNull: false,
     },
     dataCotacao: {

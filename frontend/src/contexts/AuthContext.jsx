@@ -52,9 +52,16 @@ export const AuthProvider = ({ children }) => {
         authService.limparSessao();
         setUsuario(null);
     };
+    const atualizarUsuarioLocal = (dadosAtualizados) => {
+    setUsuario((prev) => {
+        const novoUsuario = { ...prev, ...dadosAtualizados };
+        localStorage.setItem('usuario', JSON.stringify(novoUsuario));
+        return novoUsuario;
+    });
+    };
 
     return(
-        <AuthContext.Provider value={{ usuario, entrar, entrarComGoogle, sair, carregando, erro }}>
+        <AuthContext.Provider value={{ usuario, entrar, entrarComGoogle, sair, atualizarUsuarioLocal, carregando, erro }}>
             {children}
         </AuthContext.Provider>
     );

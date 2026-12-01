@@ -10,6 +10,16 @@ export const buscarESalvarNovaCotacao = async (moeda) => {
     return response.data;
 };
 
+export const atualizarPrincipaisCotacoes = async () => {
+    const response = await api.post('/cotacoes/principais');
+    return response.data;
+};
+
+export const converterValores = async (origem, destino, valor) => {
+    const response = await api.post('/cotacoes/converter', { origem, destino, valor });
+    return response.data;
+};
+
 export const deleteCotacao = async (id) => {
     const response = await api.delete(`/cotacoes/${id}`);
     return response.data;

@@ -43,7 +43,13 @@ const criarUsuario = async (req, res) => {
 
 const editarUsuario = async (req, res) => {
     try {
-        const usuarioAtualizado = await usuarioService.atualizarUsuario(req.params.id, req.body);
+        const dados = { ...req.body };
+        if (dados.senha) {
+            dados.senha = await bcrypt.hash(dados.senha, 10);
+        } else {
+            delete dados.senha;
+        }
+        const usuarioAtualizado = await usuarioService.atualizarUsuario(req.params.id, dados);
         if (!usuarioAtualizado) return res.status(404).json({ error: 'Usuário não encontrado' });
         res.status(200).json(usuarioAtualizado);
     } catch (error) {
