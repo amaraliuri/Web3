@@ -19,5 +19,5 @@ module.exports = swaggerJsdoc({
             },
         },
     },
-    apis: ['./scr/routes/*.js'],
+    apis: ['./src/routes/*.js'],
 });

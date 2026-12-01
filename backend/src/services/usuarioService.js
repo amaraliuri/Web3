@@ -35,13 +35,15 @@ const removerFoto = async (id) => {
 };
 
 const obterTodosUsuario = async () => {
-    return await Usuario.findAll({
-        attributes: ['id', 'nome', 'email']
+    const usuarios = await Usuario.findAll({
+        attributes: ['id', 'nome', 'email', 'foto', 'perfil']
     });
+    return await Promise.all(usuarios.map(paraResposta));
 };
 
 const obterUsuarioPorId = async (id) => {
-    return await Usuario.findByPk(id);
+    const usuario = await Usuario.findByPk(id);
+    return await paraResposta(usuario);
 };
 
 const atualizarUsuario = async (id, dados) => {
@@ -50,7 +52,7 @@ const atualizarUsuario = async (id, dados) => {
         return null;
     }
     await usuario.update(dados);
-    return usuario;
+    return await paraResposta(usuario);
 };
 
 const excluirUsuario = async (id) => {
@@ -58,12 +60,14 @@ const excluirUsuario = async (id) => {
     if (!usuario) {
         return null;
     }
+    await storageService.removerArquivo(usuario.foto);
     await usuario.destroy();
     return usuario;
 };
 
 const criarUsuario = async (dados) => {
-    return await Usuario.create(dados);
+    const novo = await Usuario.create(dados);
+    return await paraResposta(novo);
 };
 
 module.exports = {
@@ -74,4 +78,4 @@ module.exports = {
     criarUsuario,
     atualizarFoto,
     removerFoto,
-    };
+};
