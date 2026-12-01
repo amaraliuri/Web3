@@ -52,6 +52,18 @@ router.post('/principais', autenticar, cotacaoController.atualizarPrincipais);
 
 /**
  * @openapi
+ * /cotacoes/moedas:
+ *   get:
+ *     summary: Lista as moedas suportadas pelo sistema para conversão
+ *     tags: [Cotações]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Catálogo de moedas disponíveis }
+ */
+router.get('/moedas', autenticar, cotacaoController.listarMoedas);
+
+/**
+ * @openapi
  * /cotacoes/{moeda}:
  *   post:
  *     summary: Consulta a AwesomeAPI para um par específico e salva no banco

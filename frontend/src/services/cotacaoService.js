@@ -24,3 +24,8 @@ export const deleteCotacao = async (id) => {
     const response = await api.delete(`/cotacoes/${id}`);
     return response.data;
 };
+
+export const getMoedasDisponiveis = async () => {
+    const response = await api.get('/cotacoes/moedas');
+    return response.data;
+};

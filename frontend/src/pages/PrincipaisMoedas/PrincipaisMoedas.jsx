@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RefreshCw, ArrowRightLeft } from 'lucide-react';
-import {
-    getCotacoes,
-    buscarESalvarNovaCotacao,
-    atualizarPrincipaisCotacoes,
-} from '../../services/cotacaoService';
+import { getCotacoes, buscarESalvarNovaCotacao, atualizarPrincipaisCotacoes } from '../../services/cotacaoService';
+import { useToast } from '../../contexts/ToastContext';
 
 const MOEDAS_DESTAQUE = [
     { codigo: 'USD', par: 'USD-BRL', titulo: 'Dólar Americano', sigla: 'US$' },
@@ -32,6 +29,7 @@ function PrincipaisMoedas() {
     const [loading, setLoading] = useState(true);
     const [atualizando, setAtualizando] = useState(null);
     const navigate = useNavigate();
+    const { showToast } = useToast();
 
     const carregarDados = async () => {
         try {
@@ -53,8 +51,9 @@ function PrincipaisMoedas() {
         try {
             await atualizarPrincipaisCotacoes();
             await carregarDados();
+            showToast('Cotação das moedas atualizadas', 'success');
         } catch (error) {
-            alert('Erro ao atualizar cotações na AwesomeAPI');
+            showToast('Erro ao atualizar cotações', 'error');
         } finally {
             setAtualizando(null);
         }
@@ -65,8 +64,9 @@ function PrincipaisMoedas() {
         try {
             await buscarESalvarNovaCotacao(par);
             await carregarDados();
+            showToast(`Cotação ${par} atualizada com sucesso!`, 'success');
         } catch (error) {
-            alert(`Erro ao atualizar ${par}`);
+            showToast(`Erro ao atualizar ${par}.`, 'error');
         } finally {
             setAtualizando(null);
         }

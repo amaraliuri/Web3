@@ -58,10 +58,16 @@ const excluirCotacao = async (req, res) => {
     }
 };
 
+const listarMoedas = (req, res) => {
+    const moedas = cotacaoService.listarMoedasDisponiveis();
+    return res.status(200).json(moedas);
+};
+
 module.exports = {
     buscarNovaCotacao,
     atualizarPrincipais,
     converterMoeda,
     listarCotacoes,
     excluirCotacao,
+    listarMoedas,
 };

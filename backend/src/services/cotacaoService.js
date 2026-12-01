@@ -1,7 +1,32 @@
 const Cotacao = require('../models/Cotacao');
 
-const MOEDAS_SUPORTADAS = ['BRL', 'USD', 'EUR', 'GBP', 'JPY', 'BTC'];
+const CATALOGO_MOEDAS = [
+    { codigo: 'BRL', nome: 'Real Brasileiro', simbolo: 'R$' },
+    { codigo: 'USD', nome: 'Dólar Americano', simbolo: 'US$' },
+    { codigo: 'EUR', nome: 'Euro', simbolo: '€' },
+    { codigo: 'GBP', nome: 'Libra Esterlina', simbolo: '£' },
+    { codigo: 'JPY', nome: 'Iene Japonês', simbolo: '¥' },
+    { codigo: 'CNY', nome: 'Yuan Chinês', simbolo: '¥' },
+    { codigo: 'RUB', nome: 'Rublo Russo', simbolo: '₽' },
+    { codigo: 'CAD', nome: 'Dólar Canadense', simbolo: 'C$' },
+    { codigo: 'AUD', nome: 'Dólar Australiano', simbolo: 'A$' },
+    { codigo: 'CHF', nome: 'Franco Suíço', simbolo: 'CHF' },
+    { codigo: 'ARS', nome: 'Peso Argentino', simbolo: '$' },
+    { codigo: 'MXN', nome: 'Peso Mexicano', simbolo: 'Mex$' },
+    { codigo: 'KRW', nome: 'Won Sul-Coreano', simbolo: '₩' },
+    { codigo: 'INR', nome: 'Rúpia Indiana', simbolo: '₹' },
+    { codigo: 'BTC', nome: 'Bitcoin', simbolo: '₿' },
+    { codigo: 'ETH', nome: 'Ethereum', simbolo: 'Ξ' },
+];
+
+const MOEDAS_SUPORTADAS = CATALOGO_MOEDAS.map((m) => m.codigo);
 const PARES_PRINCIPAIS = ['USD-BRL', 'EUR-BRL', 'GBP-BRL', 'JPY-BRL', 'BTC-BRL'];
+
+const listarMoedasDisponiveis = () => CATALOGO_MOEDAS;
+
+const obterNomeMoeda = (codigo) => {
+    return CATALOGO_MOEDAS.find((m) => m.codigo === codigo)?.nome || codigo;
+};
 
 const consultarAwesomeAPI = async (par) => {
     const url = `https://economia.awesomeapi.com.br/json/last/${par}`;
@@ -80,7 +105,7 @@ const converterMoedas = async (origem, destino, valor) => {
         };
     }
 
-    // 1. Tenta o par direto na AwesomeAPI (ex: USD-BRL, BRL-USD, EUR-USD, GBP-BRL, JPY-BRL, BTC-BRL)
+    // 1. Tenta o par direto na AwesomeAPI
     const direto = await consultarAwesomeAPI(`${de}-${para}`);
     if (direto) {
         const registro = await salvarNoBanco(direto);
@@ -96,47 +121,56 @@ const converterMoedas = async (origem, destino, valor) => {
         };
     }
 
-    // 2. Fallback cruzando via BRL para pares sem cotação direta na API
-    let taxaOrigemBRL = 1;
-    let taxaDestinoBRL = 1;
+    // 2. Fallback cruzando via BRL e salvando o par com a moeda de origem como principal
+    let compraOrigemBRL = 1;
+    let vendaOrigemBRL = 1;
+    let compraDestinoBRL = 1;
+    let vendaDestinoBRL = 1;
     let dataReferencia = new Date();
-    const cotacoesSalvas = [];
 
     if (de !== 'BRL') {
         const cotOrigem = await consultarAwesomeAPI(`${de}-BRL`);
         if (!cotOrigem) throw new Error('MOEDA_NAO_ENCONTRADA');
-        const regOrigem = await salvarNoBanco(cotOrigem);
-        cotacoesSalvas.push(regOrigem);
-        taxaOrigemBRL = parseFloat(cotOrigem.bid);
-        dataReferencia = regOrigem.dataCotacao;
+        compraOrigemBRL = parseFloat(cotOrigem.bid);
+        vendaOrigemBRL = parseFloat(cotOrigem.ask);
+        dataReferencia = new Date(cotOrigem.create_date);
     }
 
     if (para !== 'BRL') {
         const cotDestino = await consultarAwesomeAPI(`${para}-BRL`);
         if (!cotDestino) throw new Error('MOEDA_NAO_ENCONTRADA');
-        const regDestino = await salvarNoBanco(cotDestino);
-        cotacoesSalvas.push(regDestino);
-        taxaDestinoBRL = parseFloat(cotDestino.bid);
-        dataReferencia = regDestino.dataCotacao;
+        compraDestinoBRL = parseFloat(cotDestino.bid);
+        vendaDestinoBRL = parseFloat(cotDestino.ask);
+        dataReferencia = new Date(cotDestino.create_date);
     }
 
-    const taxaCruzada = taxaOrigemBRL / taxaDestinoBRL;
+    const taxaCompraCruzada = compraOrigemBRL / compraDestinoBRL;
+    const taxaVendaCruzada = vendaOrigemBRL / vendaDestinoBRL;
+
+    const registroCruzado = await Cotacao.create({
+        codigo: de,
+        codigoIn: para,
+        nome: `${obterNomeMoeda(de)}/${obterNomeMoeda(para)}`,
+        valorCompra: taxaCompraCruzada,
+        valorVenda: taxaVendaCruzada,
+        dataCotacao: dataReferencia,
+    });
 
     return {
         origem: de,
         destino: para,
         valorOriginal: quantia,
-        valorConvertido: quantia * taxaCruzada,
-        taxaUtilizada: taxaCruzada,
+        valorConvertido: quantia * taxaCompraCruzada,
+        taxaUtilizada: taxaCompraCruzada,
         dataCotacao: dataReferencia,
-        cotacoesSalvas,
+        cotacoesSalvas: [registroCruzado],
     };
 };
 
 const listarCotacoesSalvas = async () => {
     return await Cotacao.findAll({
         order: [['createdAt', 'DESC']],
-        limit: 50,
+        limit: 100,
     });
 };
 
@@ -148,6 +182,7 @@ const excluirCotacao = async (id) => {
 };
 
 module.exports = {
+    listarMoedasDisponiveis,
     buscarESalvarCotacao,
     atualizarPrincipaisMoedas,
     converterMoedas,

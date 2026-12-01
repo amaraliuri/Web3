@@ -1,21 +1,24 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { ArrowLeftRight, RefreshCw, Trash2 } from 'lucide-react';
-import { getCotacoes, converterValores, deleteCotacao } from '../../services/cotacaoService';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeftRight, RefreshCw, History } from 'lucide-react';
+import { getMoedasDisponiveis, converterValores } from '../../services/cotacaoService';
+import { useToast } from '../../contexts/ToastContext';
 
-const MOEDAS = [
-    { codigo: 'BRL', nome: 'Real Brasileiro (BRL)', simbolo: 'R$' },
-    { codigo: 'USD', nome: 'Dólar Americano (USD)', simbolo: 'US$' },
-    { codigo: 'EUR', nome: 'Euro (EUR)', simbolo: '€' },
-    { codigo: 'GBP', nome: 'Libra Esterlina (GBP)', simbolo: '£' },
-    { codigo: 'JPY', nome: 'Iene Japonês (JPY)', simbolo: '¥' },
-    { codigo: 'BTC', nome: 'Bitcoin (BTC)', simbolo: '₿' },
+const MOEDAS_FALLBACK = [
+    { codigo: 'BRL', nome: 'Real Brasileiro', simbolo: 'R$' },
+    { codigo: 'USD', nome: 'Dólar Americano', simbolo: 'US$' },
+    { codigo: 'EUR', nome: 'Euro', simbolo: '€' },
+    { codigo: 'GBP', nome: 'Libra Esterlina', simbolo: '£' },
+    { codigo: 'JPY', nome: 'Iene Japonês', simbolo: '¥' },
+    { codigo: 'CNY', nome: 'Yuan Chinês', simbolo: '¥' },
+    { codigo: 'RUB', nome: 'Rublo Russo', simbolo: '₽' },
+    { codigo: 'BTC', nome: 'Bitcoin', simbolo: '₿' },
 ];
 
 function formatarValor(valor, codigoMoeda = 'BRL') {
     const num = Number(valor);
     if (isNaN(num)) return '0,00';
-    const casas = codigoMoeda === 'BTC' ? 6 : num < 1 ? 4 : 2;
+    const casas = ['BTC', 'ETH'].includes(codigoMoeda) ? 6 : num < 1 ? 4 : 2;
     return num.toLocaleString('pt-BR', {
         minimumFractionDigits: casas,
         maximumFractionDigits: casas,
@@ -24,29 +27,28 @@ function formatarValor(valor, codigoMoeda = 'BRL') {
 
 function Conversor() {
     const location = useLocation();
+    const navigate = useNavigate();
+    const { showToast } = useToast();
+
+    const [moedas, setMoedas] = useState(MOEDAS_FALLBACK);
     const [valor, setValor] = useState('100');
     const [origem, setOrigem] = useState(location.state?.origem || 'USD');
     const [destino, setDestino] = useState(location.state?.destino || 'BRL');
     const [resultado, setResultado] = useState(null);
     const [convertendo, setConvertendo] = useState(false);
-    const [erroConversao, setErroConversao] = useState('');
-
-    const [historico, setHistorico] = useState([]);
-    const [carregandoHistorico, setCarregandoHistorico] = useState(true);
-
-    const carregarHistorico = async () => {
-        try {
-            const dados = await getCotacoes();
-            setHistorico(dados);
-        } catch (error) {
-            console.error('Erro ao carregar histórico:', error);
-        } finally {
-            setCarregandoHistorico(false);
-        }
-    };
 
     useEffect(() => {
-        carregarHistorico();
+        const carregarMoedas = async () => {
+            try {
+                const lista = await getMoedasDisponiveis();
+                if (Array.isArray(lista) && lista.length > 0) {
+                    setMoedas(lista);
+                }
+            } catch (error) {
+                console.error('Usando lista padrão de moedas:', error);
+            }
+        };
+        carregarMoedas();
     }, []);
 
     const handleInverter = () => {
@@ -57,11 +59,10 @@ function Conversor() {
 
     const handleConverter = async (e) => {
         e.preventDefault();
-        setErroConversao('');
         const valorNumerico = parseFloat(String(valor).replace(',', '.'));
 
         if (isNaN(valorNumerico) || valorNumerico <= 0) {
-            setErroConversao('Digite um valor numérico maior que zero.');
+            showToast('Digite um valor numérico maior que zero.', 'error');
             return;
         }
 
@@ -69,32 +70,34 @@ function Conversor() {
         try {
             const dados = await converterValores(origem, destino, valorNumerico);
             setResultado(dados);
-            await carregarHistorico();
+            showToast(`Conversão ${origem} → ${destino} salva no histórico!`, 'success');
         } catch (error) {
-            setErroConversao(error.response?.data?.error || 'Não foi possível realizar a conversão.');
+            showToast(error.response?.data?.error || 'Não foi possível realizar a conversão.', 'error');
         } finally {
             setConvertendo(false);
         }
     };
 
-    const handleExcluir = async (id) => {
-        if (!window.confirm('Deseja excluir esta consulta do histórico?')) return;
-        try {
-            await deleteCotacao(id);
-            setHistorico((prev) => prev.filter((item) => item.id !== id));
-        } catch (error) {
-            alert('Erro ao excluir cotação');
-        }
-    };
-
     return (
         <div className="page-container">
-            <h1 style={{ marginTop: 0 }}>Conversor de Moedas</h1>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>
-                Converta valores em tempo real via AwesomeAPI e acompanhe o histórico salvo no banco.
-            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
+                <div>
+                    <h1 style={{ margin: 0 }}>Conversor de Moedas</h1>
+                    <p style={{ color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+                        Converta valores entre moedas globais e criptomoedas em tempo real.
+                    </p>
+                </div>
 
-            {/* CARD DO CONVERSOR */}
+                <button
+                    type="button"
+                    onClick={() => navigate('/historico')}
+                    style={styles.historyLinkBtn}
+                >
+                    <History size={18} />
+                    Ver Histórico
+                </button>
+            </div>
+
             <div style={styles.card}>
                 <form onSubmit={handleConverter} style={styles.formGrid}>
                     <div style={styles.fieldGroup}>
@@ -112,11 +115,11 @@ function Conversor() {
                     </div>
 
                     <div style={styles.fieldGroup}>
-                        <label style={styles.label}>De (Origem)</label>
+                        <label style={styles.label}>De (Moeda Principal)</label>
                         <select value={origem} onChange={(e) => setOrigem(e.target.value)} style={styles.input}>
-                            {MOEDAS.map((m) => (
+                            {moedas.map((m) => (
                                 <option key={m.codigo} value={m.codigo}>
-                                    {m.nome}
+                                    {m.nome} ({m.codigo})
                                 </option>
                             ))}
                         </select>
@@ -134,11 +137,11 @@ function Conversor() {
                     </div>
 
                     <div style={styles.fieldGroup}>
-                        <label style={styles.label}>Para (Destino)</label>
+                        <label style={styles.label}>Para (Moeda Convertida)</label>
                         <select value={destino} onChange={(e) => setDestino(e.target.value)} style={styles.input}>
-                            {MOEDAS.map((m) => (
+                            {moedas.map((m) => (
                                 <option key={m.codigo} value={m.codigo}>
-                                    {m.nome}
+                                    {m.nome} ({m.codigo})
                                 </option>
                             ))}
                         </select>
@@ -151,10 +154,6 @@ function Conversor() {
                         </button>
                     </div>
                 </form>
-
-                {erroConversao && (
-                    <p style={{ color: '#ef4444', marginTop: '12px', marginBottom: 0 }}>{erroConversao}</p>
-                )}
 
                 {resultado && (
                     <div style={styles.resultBox}>
@@ -172,59 +171,6 @@ function Conversor() {
                     </div>
                 )}
             </div>
-
-            {/* HISTÓRICO DAS ÚLTIMAS CONSULTAS */}
-            <h2 style={{ marginTop: '32px', marginBottom: '16px' }}>Histórico das Últimas Consultas</h2>
-
-            {carregandoHistorico ? (
-                <p>Carregando histórico...</p>
-            ) : historico.length === 0 ? (
-                <div style={styles.card}>
-                    <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-                        Nenhuma consulta registrada ainda. Faça uma conversão acima para salvar no banco.
-                    </p>
-                </div>
-            ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {historico.map((c) => (
-                        <div key={c.id} style={styles.historyCard}>
-                            <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <strong style={{ fontSize: '1.05rem' }}>{c.nome}</strong>
-                                    <span style={styles.badge}>
-                                        {c.codigo}/{c.codigoIn}
-                                    </span>
-                                </div>
-                                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                                    Cotação em {new Date(c.dataCotacao).toLocaleString('pt-BR')}
-                                </span>
-                            </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-                                <div style={{ textAlign: 'right' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Compra</div>
-                                    <strong style={{ color: '#10b981' }}>
-                                        {formatarValor(c.valorCompra, c.codigoIn)} {c.codigoIn}
-                                    </strong>
-                                </div>
-                                <div style={{ textAlign: 'right' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Venda</div>
-                                    <strong style={{ color: '#ef4444' }}>
-                                        {formatarValor(c.valorVenda, c.codigoIn)} {c.codigoIn}
-                                    </strong>
-                                </div>
-                                <button
-                                    onClick={() => handleExcluir(c.id)}
-                                    title="Excluir registro"
-                                    style={styles.deleteBtn}
-                                >
-                                    <Trash2 size={16} />
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
         </div>
     );
 }
@@ -239,7 +185,7 @@ const styles = {
     },
     formGrid: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
         gap: '14px',
     },
     fieldGroup: {
@@ -286,41 +232,24 @@ const styles = {
         justifyContent: 'center',
         gap: '8px',
     },
+    historyLinkBtn: {
+        background: 'var(--card-bg)',
+        color: 'var(--text-primary)',
+        border: '1px solid var(--border-color)',
+        padding: '9px 16px',
+        borderRadius: '8px',
+        cursor: 'pointer',
+        fontWeight: '600',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+    },
     resultBox: {
         marginTop: '20px',
         padding: '18px',
         borderRadius: '10px',
         background: 'var(--badge-bg)',
         border: '1px solid var(--primary-color)',
-    },
-    historyCard: {
-        background: 'var(--card-bg)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '10px',
-        padding: '14px 20px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px',
-    },
-    badge: {
-        background: 'var(--badge-bg)',
-        color: 'var(--primary-color)',
-        padding: '2px 8px',
-        borderRadius: '12px',
-        fontSize: '0.75rem',
-        fontWeight: '700',
-    },
-    deleteBtn: {
-        background: '#dc3545',
-        color: '#fff',
-        border: 'none',
-        padding: '8px 10px',
-        borderRadius: '6px',
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
     },
 };
 

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route, Link, useNavigate, Outlet, Navigate } from 'react-router-dom';
-import { ArrowLeftRight, CircleDollarSign, User, LogOut, Sun, Moon } from 'lucide-react';
+import { Routes, Route, NavLink, Link, useNavigate, Outlet, Navigate } from 'react-router-dom';
+import { ArrowLeftRight, CircleDollarSign, History, User, LogOut, Sun, Moon } from 'lucide-react';
 import Conversor from './pages/Conversor/Conversor';
 import PrincipaisMoedas from './pages/PrincipaisMoedas/PrincipaisMoedas';
+import Historico from './pages/Historico/Historico';
 import Perfil from './pages/Perfil/Perfil';
 import Login from './pages/login/Login';
 import RotaPrivada from './components/RotaPrivada';
@@ -37,18 +38,22 @@ function Layout() {
             CâmbioApp
           </div>
         </div>
-        <Link to="/" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <NavLink to="/" end className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <ArrowLeftRight size={20} />
           Conversor
-        </Link>
-        <Link to="/moedas" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        </NavLink>
+        <NavLink to="/moedas" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <CircleDollarSign size={20} />
           Principais Moedas
-        </Link>
-        <Link to="/perfil" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        </NavLink>
+        <NavLink to="/historico" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <History size={20} />
+          Histórico
+        </NavLink>
+        <NavLink to="/perfil" className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <User size={20} />
           Meu Perfil
-        </Link>
+        </NavLink>
         <Link to="/login" onClick={handleSair} className="sidebar-link" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: 'auto', marginBottom: '1rem' }}>
           <LogOut size={20} />
           Sair
@@ -91,6 +96,7 @@ function App() {
       >
         <Route path="/" element={<Conversor />} />
         <Route path="/moedas" element={<PrincipaisMoedas />} />
+        <Route path="/historico" element={<Historico />} />
         <Route path="/perfil" element={<Perfil />} />
       </Route>
 

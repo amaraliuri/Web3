@@ -1,12 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Camera } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import {
-    getUsuario,
-    updateUsuario,
-    uploadFotoUsuario,
-    removerFotoUsuario,
-} from '../../services/usuarioServices';
+import { getUsuario, updateUsuario, uploadFotoUsuario, removerFotoUsuario } from '../../services/usuarioServices';
+import { useToast } from '../../contexts/ToastContext';
 
 const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024;
@@ -18,6 +14,7 @@ function Perfil() {
     const [foto, setFoto] = useState({ arquivo: null, preview: null, remover: false });
     const [salvando, setSalvando] = useState(false);
     const [mensagem, setMensagem] = useState('');
+    const { showToast } = useToast();
 
     useEffect(() => {
         const carregarPerfil = async () => {
@@ -39,11 +36,11 @@ function Perfil() {
         if (!arquivo) return;
 
         if (!TIPOS_FOTO.includes(arquivo.type)) {
-            alert('Formato inválido. Use JPG, PNG, WEBP ou GIF.');
+            showToast('Formato inválido.', 'error');
             return;
         }
         if (arquivo.size > TAMANHO_MAXIMO_FOTO) {
-            alert('A imagem deve ter no máximo 5 MB.');
+            showToast('A imagem deve ter no máximo 5 MB', 'error');
             return;
         }
         setFoto({ arquivo, preview: URL.createObjectURL(arquivo), remover: false });
@@ -69,9 +66,9 @@ function Perfil() {
             setFoto({ arquivo: null, preview: null, remover: false });
             setForm((prev) => ({ ...prev, senha: '' }));
             atualizarUsuarioLocal({ nome: atualizado.nome, email: atualizado.email, foto: atualizado.foto });
-            setMensagem('Perfil atualizado com sucesso!');
+            showToast('Perfil atualizado', 'success');
         } catch (error) {
-            alert('Erro ao atualizar perfil.');
+            showToast('Erro ao atualizar perfil', 'error');
         } finally {
             setSalvando(false);
         }
