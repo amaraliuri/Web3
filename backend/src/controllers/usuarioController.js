@@ -61,11 +61,38 @@ const excluirUsuario = async (req, res) => {
     }
 };
 
+const editarFoto = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ err: 'Nenhuma imagem enviada' });
+        }
+        const usuarioAtualizado = await usuarioService.atualizarFoto(req.params.id, req.file);
+        if (!usuarioAtualizado) return res.status(404).json({ error: 'Usuário não encontrado' });
+        res.status(200).json(usuarioAtualizado);
+    } catch (error) {
+        console.error("ERRO AO ENVIAR FOTO:", error);
+        res.status(500).json({ err: 'Erro ao salvar foto' });
+    }
+};
+
+const removerFoto = async (req, res) => {
+    try {
+        const usuarioAtualizado = await usuarioService.removerFoto(req.params.id);
+        if (!usuarioAtualizado) return res.status(404).json({ error: 'Usuário não encontrado' });
+        res.status(200).json(usuarioAtualizado);
+    } catch (error) {
+        console.error("ERRO AO REMOVER FOTO:", error);
+        res.status(500).json({ err: 'Erro ao remover foto' });
+    }
+};
+
 // Exportando os nomes EXATOS que o usuarioRoutes.js está tentando usar
 module.exports = {
     buscarUsuario,
     buscarUsuarioPorId,
     criarUsuario,
     editarUsuario,
-    excluirUsuario
+    excluirUsuario,
+    editarFoto,
+    removerFoto
 };

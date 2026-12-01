@@ -23,4 +23,16 @@ export const updateUsuario = async (id, data) => {
 export const deleteUsuario = async (id) => {
     const response = await api.delete(`/usuarios/${id}`);
     return response.data;
-}
+};
+
+export const uploadFotoUsuario = async (id, arquivo) => {
+    const formData = new FormData();
+    formData.append('foto', arquivo);
+    const response = await api.put(`/usuarios/${id}/foto`, formData);
+    return response.data;
+};
+
+export const removerFotoUsuario = async (id) => {
+    const response = await api.delete(`/usuarios/${id}/foto`);
+    return response.data;
+};

@@ -3,14 +3,20 @@ const cors = require('cors');
 const app = express();
 const PORT = 3000;
 const router = require('../scr/routes/routes');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
 
 app.use(cors());
 app.use(express.json());
 app.use(router);
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 
 app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`);
+    console.log(`Documentação Swagger: http://localhost:${PORT}/docs`);
 });
+
 // no terminal tem que colocar 
 // npm init 
 // npm i        

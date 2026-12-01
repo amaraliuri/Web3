@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const { OAuth2Client } = require('google-auth-library');
+const storageService = require('./storageService');
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -16,7 +17,7 @@ const login = async (email, senha) => {
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN }
     );
-    return { token, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email } };
+    return { token, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email }, foto: await storageService.gerarLink(usuario.foto) };
 };
 
 const loginComGoogle = async (credential) => {
@@ -54,7 +55,7 @@ const loginComGoogle = async (credential) => {
         { expiresIn: process.env.JWT_EXPIRES_IN }
     );
 
-    return { token, usuario: { id: usuario.id, nome: usuario.nome, foto: usuario.foto } };
+    return { token, usuario: { id: usuario.id, nome: usuario.nome, foto: usuario.foto }, foto: await storageService.gerarLink(usuario.foto) };
 };
 
 module.exports = { login, loginComGoogle };
