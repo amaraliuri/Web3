@@ -80,10 +80,7 @@ function PrincipaisMoedas() {
         <div className="page-container">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
                 <div>
-                    <h1 style={{ margin: 0 }}>Principais Moedas (vs Real)</h1>
-                    <p style={{ color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-                        Acompanhe USD, EUR, GBP, JPY e BTC em relação ao Real Brasileiro (BRL).
-                    </p>
+                    <h1 style={{ margin: 0 }}>Principais Moedas</h1>
                 </div>
 
                 <button

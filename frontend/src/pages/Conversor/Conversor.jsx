@@ -83,9 +83,6 @@ function Conversor() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
                 <div>
                     <h1 style={{ margin: 0 }}>Conversor de Moedas</h1>
-                    <p style={{ color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-                        Converta valores entre moedas globais e criptomoedas em tempo real.
-                    </p>
                 </div>
 
                 <button

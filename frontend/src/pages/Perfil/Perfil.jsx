@@ -79,9 +79,6 @@ function Perfil() {
     return (
         <div className="page-container" style={{ maxWidth: '600px' }}>
             <h1 style={{ marginTop: 0 }}>Meu Perfil</h1>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-                Gerencie seus dados e sua foto de perfil armazenada no bucket S3 / MinIO.
-            </p>
 
             <div style={styles.card}>
                 <form onSubmit={handleSalvar} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -121,7 +118,6 @@ function Perfil() {
                                     </button>
                                 )}
                             </div>
-                            <small style={{ color: 'var(--text-secondary)' }}>JPG, PNG, WEBP ou GIF até 5 MB</small>
                         </div>
                     </div>
 
@@ -151,7 +147,6 @@ function Perfil() {
                         <label style={styles.label}>Nova Senha (opcional)</label>
                         <input
                             type="password"
-                            placeholder="Deixe em branco para manter a atual"
                             value={form.senha}
                             onChange={(e) => setForm({ ...form, senha: e.target.value })}
                             style={styles.input}
